@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather-app</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="card">
+        <div class="search">
+             <input type="text" placeholder="Enter city name" spellcheck="false">
+             <button><img src="images/search-interface-symbol.png"></button>
+         </div>
+          
+         <div class="error">
+            <p>City not found. Please try again.</p>
+         </div>
+         <div class="weather">
+            <img src="images/rain.png" class="weather-icon">
+            <h1 class="temp">22°C</h1>
+            <h2 class="city">New York</h2>
+            <div class="details">
+                <div class="col">
+                    <img src="images/humidity.png">
+                    <p class="humidity">50%</p>
+                    <p>Humidity</p>
+                </div>
+                <div class="col">
+                    <img src="images/wind.png">
+                    <p class="wind">15 km/h </p>
+                    <p>Wind Speed</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+      const apiKey = "ff917b2d87633ae298f9bae15496f4de";
+      const apiUrl = "https://api.openweathermap.org/data/2.5/weather?units=metric&q=";
+      const searchBox = document.querySelector(".search input");
+      const searchBtn = document.querySelector(".search button");
+      const weatherIcon = document.querySelector(".weather-icon");
+
+      async function checkWeather(city){
+        const cityName = city.trim();
+        if (!cityName) {
+            alert("Please enter a city name.");
+            return;
+        }
+
+        const response = await fetch(apiUrl + encodeURIComponent(cityName) + `&appid=${apiKey}`)
+        const data = await response.json();
+        
+        if(response.status ==404){
+            document.querySelector(".error").style.display = "block";
+            document.querySelector(".weather").style.display = "none";
+        }else{
+             if (!response.ok) {
+            alert(data.message === "city not found"
+                ? `City "${cityName}" not found. Try a city name, such as Mumbai or Mumbai,IN.`
+                : `Weather lookup failed: ${data.message}`);
+            return;
+        }
+
+        document.querySelector(".city").innerHTML = data.name;
+        document.querySelector(".temp").innerHTML = Math.round(data.main.temp)  + "°C";
+        document.querySelector(".humidity").innerHTML = data.main.humidity + "%";
+        document.querySelector(".wind").innerHTML = data.wind.speed + " km/h";
+
+        const iconByCondition = {
+            Clear: "images/sun.jpeg",
+            Clouds: "images/fog.png",
+            Rain: "images/rain.png",
+            Drizzle: "images/drizzle.png",
+            Thunderstorm: "images/rain.png",
+            Snow: "images/snowflake.png",
+            Mist: "images/fog.png",
+            Smoke: "images/fog.png",
+            Haze: "images/fog.png",
+            Dust: "images/fog.png",
+            Fog: "images/fog.png",
+            Sand: "images/fog.png",
+            Ash: "images/fog.png",
+            Squall: "images/rain.png",
+            Tornado: "images/fog.png"
+        };
+
+        document.querySelector(".weather").style.display = "block";
+        document.querySelector(".error").style.display = "none";
+
+        }
+       
+        
+        weatherIcon.src = iconByCondition[data.weather[0].main] || "images/fog.png";
+      }
+
+
+      searchBtn.addEventListener("click", () => {
+
+          checkWeather(searchBox.value);
+      });
+    </script>
+</body>
+</html>
